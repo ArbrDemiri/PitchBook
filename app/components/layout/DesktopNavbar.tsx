@@ -5,13 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Goal } from "lucide-react";
 import Button from "../ui/Button";
-
-const Links = [
-  { name: "Home", href: "/" },
-  { name: "Fields", href: "/fushat" },
-  { name: "About Us", href: "/rreth-nesh" },
-  { name: "Contact", href: "/kontakt" },
-];
+import { Links } from "../../../lib/data/Navigations";
 
 export default function DesktopNavbar() {
   const pathname = usePathname();

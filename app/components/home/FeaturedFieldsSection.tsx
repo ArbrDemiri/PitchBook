@@ -39,7 +39,7 @@ export default function FeaturedFieldsSection({
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-          {fields.map((field) => (
+          {(fields ?? []).map((field) => (
             <FieldCard
               key={field.id}
               {...field}

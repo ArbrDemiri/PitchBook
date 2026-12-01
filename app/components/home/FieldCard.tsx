@@ -48,7 +48,7 @@ export default function FieldCard({
 
         <div className="absolute bottom-3 right-3 bg-[#202734]/90 px-3 py-2 text-right">
           <p className="font-bold text-[#B7D894]">
-            {price.toLocaleString("en-US")} MKD
+            {(price ?? 0).toLocaleString("en-US")} MKD
           </p>
 
           <p className="text-xs text-slate-300">
