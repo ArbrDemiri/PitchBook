@@ -1,8 +1,5 @@
 
-"use client";
-
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import Button from "../ui/Button";
 
 type HeroSectionProps = {
   badge: string;
@@ -41,13 +38,7 @@ export default function HeroSection({
           {description}
         </p>
 
-        <Link
-          href={buttonLink}
-          className="inline-flex items-center gap-3 bg-[#B7D894] px-7 py-4 font-bold text-[#202734]"
-        >
-          {buttonText}
-          <ArrowRight size={19} />
-        </Link>
+        <Button text={buttonText} href={buttonLink} />
 
       </div>
     </section>

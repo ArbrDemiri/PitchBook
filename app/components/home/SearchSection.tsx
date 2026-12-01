@@ -1,3 +1,5 @@
+import Button from "../ui/Button";
+
 type SearchSectionProps = {
   cities: string[];
   fieldTypes: string[];
@@ -56,12 +58,7 @@ export default function SearchSection({
           </div>
 
 
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-2 bg-[#B7D894] px-8 py-3 text-sm font-bold text-[#202734] transition-all duration-300 hover:bg-[#E0F8C7] hover:scale-[1.02] sm:col-span-2 lg:col-span-1"
-          >
-            Search field
-          </button>
+          <Button text="Search field" type="submit" />
 
         </form>
       </div>

@@ -17,7 +17,7 @@ export default function RootLayout({
   return (
     <html lang="sq">
       <body className="min-h-screen bg-[#202734] text-white">
-  
+    
         <main>{children}</main>
       </body>
     </html>

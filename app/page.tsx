@@ -4,7 +4,9 @@ import SearchSection from "../app/components/home/SearchSection";
 import FeaturedFieldsSection from "../app/components/home/FeaturedFieldsSection";
 import MobileNavbar from "./components/layout/MobileNavbar";
 import DesktopNavbar from "./components/layout/DesktopNavbar";
-// FOOTBALL FIELD DATA
+import Footer from "./components/layout/footer";
+
+
 
 const fields = [
   {
@@ -45,10 +47,10 @@ export default function HomePage() {
   return (
     <main>
 
-      {/* HERO SECTION */}
-      
-      <MobileNavbar/>
-      <DesktopNavbar/>
+
+
+      <MobileNavbar />
+      <DesktopNavbar />
       <HeroSection
         badge="YOUR NEXT MATCH STARTS HERE"
         title="MORE FOOTBALL."
@@ -58,7 +60,7 @@ export default function HomePage() {
         buttonLink="/fushat"
       />
 
-      {/* SEARCH SECTION */}
+
 
       <SearchSection
         cities={[
@@ -72,13 +74,10 @@ export default function HomePage() {
           "Outdoor",
         ]}
       />
-
-      {/* FEATURED FIELDS */}
-
       <FeaturedFieldsSection
         fields={fields}
       />
-
+   <Footer />
     </main>
   );
 }

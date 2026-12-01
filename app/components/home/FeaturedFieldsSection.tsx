@@ -24,7 +24,7 @@ export default function FeaturedFieldsSection({
       <div className="mx-auto max-w-7xl">
 
         <div className="mb-10 flex items-center justify-between">
-          <h2 className="text-3xl font-black uppercase text-white md:text-5xl">
+          <h2 className=" text-3xl font-black uppercase text-white md:text-5xl">
             Featured Fields
           </h2>
 
@@ -47,7 +47,6 @@ export default function FeaturedFieldsSection({
           ))}
 
         </div>
-
       </div>
     </section>
   );
