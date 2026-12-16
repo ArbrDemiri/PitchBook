@@ -40,7 +40,7 @@ test("Cal.com gets the correct local date and UTC slot in winter, summer and on 
   assert.deepEqual(slotDate(new Date(2028, 1, 28), 0), new Date(2028, 1, 29));
 });
 
-test("demo reservations use the actual date and are isolated by venue", (t) => {
+test(" reservations use the actual date and are isolated by venue", (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-31T16:00:00Z") });
   const storage = new Map();
   const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -54,7 +54,7 @@ test("demo reservations use the actual date and are isolated by venue", (t) => {
   });
   const evening = new Date(2026, 11, 31);
   assert.equal(reserveSlot(2, evening, 0), true);
-  assert.equal(storage.get("pitchbook:demo:2:2027-1-1:0"), "1");
+  assert.equal(storage.get("pitchbook::2:2027-1-1:0"), "1");
   assert.equal(reserveSlot(2, evening, 0), false);
   assert.equal(reserveSlot(3, evening, 0), true);
   assert.equal(reserveSlot(2, evening, 2), false);

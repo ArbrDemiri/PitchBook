@@ -45,7 +45,7 @@ export default function CalBookingPanel({ fieldId, calLink, evening, hour, onBac
         theme: "dark",
         layout: "month_view",
         cssVarsPerTheme: {
-          dark: { "cal-brand": "#6ffbd3", "cal-brand-text": "#101e29" },
+          dark: { "cal-brand": "#b9ef66", "cal-brand-text": "#101e29" },
           light: { "cal-brand": "#295540", "cal-brand-text": "#ffffff" },
         },
       });
@@ -69,11 +69,11 @@ export default function CalBookingPanel({ fieldId, calLink, evening, hour, onBac
       )}
       <div ref={container} hidden={status === "failed"} className="w-full" />
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-bold">
-        <button type="button" onClick={onBack} className="flex cursor-pointer items-center gap-2 hover:text-[#6ffbd3]">
+        <button type="button" onClick={onBack} className="flex cursor-pointer items-center gap-2 hover:text-[#b9ef66]">
           <ArrowLeft size={17} /> Ndrysho orarin
         </button>
         <a
-          className="inline-flex items-center gap-2 text-[#6ffbd3] hover:underline"
+          className="inline-flex items-center gap-2 text-[#b9ef66] hover:underline"
           href={`https://cal.com/${calLink}?${new URLSearchParams(selection)}`}
           target="_blank"
           rel="noopener noreferrer"

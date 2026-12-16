@@ -32,7 +32,7 @@ Mos dërgo sekretet në chat dhe mos i ngarko në GitHub. Mbaji vetëm në serve
 | CALCOM_FIELD_3 | Debresh Indoor |
 | CALCOM_FIELD_4 | Petre |
 
-Krijo një [event në Cal.com](https://app.cal.com/event-types) për çdo sallë që mungon. Vendos linkun publik të secilit event te variabla përkatëse. Sallat pa link mbeten në demonstrim. Rezervimet e demonstrimit ruhen në shfletues dhe nuk shfaqen në panel.
+Krijo një [event në Cal.com](https://app.cal.com/event-types) për çdo sallë që mungon. Vendos linkun publik të secilit event te variabla përkatëse. Sallat pa link mbeten në nstrim. Rezervimet e nstrimit ruhen në shfletues dhe nuk shfaqen në panel.
 
 Te [Availability](https://app.cal.com/availability) zgjidh Europe/Skopje dhe aktivizo të shtatë ditët. Vendos intervalet 00:00–02:00 dhe 20:00–mesnatë, me kohëzgjatje dhe interval fillimi 60 minuta. Aplikoje orarin te secili event. Kontrollo kufirin e datave të ardhshme, njoftimin minimal dhe konfliktet e kalendarit. Për rezervime të njëkohshme në salla të ndryshme, përdor burime ose kalendarë të pavarur. Shiko edhe [CALCOM.md](CALCOM.md).
 

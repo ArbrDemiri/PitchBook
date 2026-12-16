@@ -25,7 +25,7 @@ export default function MobileNavbar() {
         <div className="mx-auto flex h-16 items-center justify-between px-5">
 
           <Link href="/" onClick={() => setIsOpen(false)} className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B7D894]">
+            <div className="flex h-10 w-10 items-center justify-center">
               <Goal className="h-5 w-5 text-[#202734]" />
             </div>
 
@@ -40,7 +40,7 @@ export default function MobileNavbar() {
             aria-label={isOpen ? "Mbyll menynë" : "Hap menynë"}
             aria-expanded={isOpen}
             aria-controls="mobile-navigation"
-            className="rounded-lg p-2 text-white hover:bg-[#36415A]"
+            className="lg p-2 text-white hover:bg-[#36415A]"
           >
             {isOpen ? <X size={25} /> : <Menu size={25} />}
           </button>
@@ -62,7 +62,7 @@ export default function MobileNavbar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setIsOpen(false)}
-                    className={`rounded-lg px-4 py-3 text-sm font-medium ${
+                    className={`lg px-4 py-3 text-sm font-medium ${
                       active
                         ? "bg-[#36415A] text-[#B7D894]"
                         : "text-slate-200 hover:bg-[#36415A]"

@@ -9,7 +9,7 @@ import { isFavorite } from "./Gallery";
 
 type Venue = Pick<Field, "name" | "city" | "id">;
 type Panel = "search" | "menu" | "account" | "bookings" | "notice";
-const linkStyle = "flex items-center gap-2 rounded-lg px-2 py-2.5 text-sm hover:bg-white/10 hover:text-(--mint)";
+const linkStyle = "flex items-center gap-2 lg px-2 py-2.5 text-sm hover:bg-white/10 hover:text-(--mint)";
 
 export default function FieldHeader({ venues }: { venues: Venue[] }) {
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -42,7 +42,7 @@ export default function FieldHeader({ venues }: { venues: Venue[] }) {
   const nav = (
     <>
       <Link href="/">Kryefaqja</Link>
-      <Link href="/fushat" className="relative font-bold text-(--mint) lg:text-white lg:after:absolute lg:after:inset-x-0 lg:after:-bottom-3 lg:after:h-1 lg:after:rounded-full lg:after:bg-(--mint)">Fushat</Link>
+      <Link href="/fushat" className="relative font-bold text-(--mint) lg:text-white lg:after:absolute lg:after:inset-x-0 lg:after:-bottom-3 lg:after:h-1 lg:after:-(--mint)">Fushat</Link>
       <button aria-expanded={panel === "bookings"} onClick={() => toggle("bookings")}>Rezervimet e Mia</button>
       <Link href="/rreth-nesh">Rreth Nesh</Link>
       <Link href="/kontakt">Kontakto</Link>
@@ -64,17 +64,17 @@ export default function FieldHeader({ venues }: { venues: Venue[] }) {
           <button aria-label="Kërko fusha" aria-expanded={panel === "search"} onClick={() => toggle("search")} className="p-2"><Search size={21} /></button>
           <button aria-label="Njoftimet" aria-expanded={panel === "notice"} onClick={() => toggle("notice")} className="relative p-2">
             <Bell size={21} />
-            {unread && <span className="absolute top-1 right-1 size-2.5 rounded-full bg-(--mint)" />}
+            {unread && <span className="absolute top-1 right-1 size-2.5  bg-(--mint)" />}
           </button>
           <button onClick={() => toggle("account")} aria-label="Menyja e vizitorit" aria-expanded={panel === "account"}
             className="flex items-center gap-2 text-sm font-medium sm:border-l sm:border-white/10 sm:pl-4">
-            <span className="grid size-8 place-items-center rounded-xl bg-[#6021ef] font-bold">V</span>
+            <span className="grid size-8 place-items-center" />
             <span className="hidden sm:inline">Vizitor</span><ChevronDown size={15} className="hidden sm:inline" />
           </button>
           <button onClick={() => toggle("menu")} aria-label="Navigimi" aria-expanded={panel === "menu"} className="p-1.5 lg:hidden"><Menu size={22} /></button>
         </div>
         {panel && (
-          <div className="absolute top-full right-0 w-80 max-w-full rounded-2xl border border-[#484165] bg-[#15132e] p-5 shadow-xl">
+          <div className="absolute top-full right-0 w-80 max-w-full 2xl border border-[#484165] bg-[#15132e] p-5 shadow-xl">
             <button onClick={() => setPanel(null)} aria-label="Mbyll menynë" className="absolute top-3 right-3 p-1"><X size={18} /></button>
             {panel === "menu" && <nav className="flex flex-col items-start gap-4">{nav}</nav>}
             {panel === "notice" && (
@@ -94,7 +94,7 @@ export default function FieldHeader({ venues }: { venues: Venue[] }) {
               <>
                 {panel === "search" ? (
                   <input aria-label="Kërko me emër ose qytet" placeholder="Emri i fushës ose qyteti" value={query} onChange={(e) => setQuery(e.target.value)}
-                    className="mb-2 w-[88%] rounded-lg border border-white/25 p-2 text-sm" />
+                    className="mb-2 w-[88%] lg border border-white/25 p-2 text-sm" />
                 ) : <h2 className="mb-2 flex items-center gap-2 font-bold"><Heart size={17} /> Të preferuarat</h2>}
                 {results.map(({ id, name, city }) => (
                   <Link key={id} href={`/fushat/${id}`} onClick={() => setPanel(null)} className={linkStyle}>{name} · {city}</Link>

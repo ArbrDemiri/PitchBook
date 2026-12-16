@@ -24,7 +24,7 @@ export default function FieldCard(field: Field) {
 
         {!field.calLink && (
           <span className="absolute right-4 top-4 bg-yellow-400 px-3 py-1 text-xs font-bold text-[#202734]">
-            Demo
+            
           </span>
         )}
 

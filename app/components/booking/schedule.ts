@@ -83,21 +83,21 @@ export function firstBookableDay() {
 }
 
 function slotKey(fieldId: number, date: Date, hour: number) {
-  return `pitchbook:demo:${fieldId}:${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}:${hour}`;
+  return `pitchbook::${fieldId}:${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}:${hour}`;
 }
 
-export function availableHours(evening: Date, demoFieldId?: number) {
+export function availableHours(evening: Date, FieldId?: number) {
   const now = venueNow();
   return hours.filter((hour) => {
     const date = slotDate(evening, hour);
     if (date < now.today || (+date === +now.today && hour <= now.hour)) return false;
-    return demoFieldId === undefined || !localStorage.getItem(slotKey(demoFieldId, date, hour));
+    return FieldId === undefined || !localStorage.getItem(slotKey(FieldId, date, hour));
   });
 }
 
 export function reserveSlot(fieldId: number, evening: Date, hour: number) {
   if (!availableHours(evening, fieldId).includes(hour)) return false;
-  // Demo only. Keep the occupied slot, never the player's contact details.
+  //  only. Keep the occupied slot, never the player's contact details.
   localStorage.setItem(slotKey(fieldId, slotDate(evening, hour), hour), "1");
   return true;
 }

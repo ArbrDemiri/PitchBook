@@ -19,10 +19,10 @@ export default function BookingCalendar({ date, earliest, onSelect }: BookingCal
   const days = new Date(year, month + 1, 0).getDate();
   const previous = new Date(year, month - 1, 1);
   const arrowClass =
-    "grid size-8 cursor-pointer place-items-center rounded-full hover:bg-white/10 disabled:cursor-default disabled:opacity-30";
+    "grid size-8 cursor-pointer place-items-center  hover:bg-white/10 disabled:cursor-default disabled:opacity-30";
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#191335] p-3 sm:p-4">
+    <section className="2xl border border-white/15 bg-[#202734] p-3 sm:p-4">
       <h3 className="sr-only">Zgjidh datën</h3>
       <div className="my-1 flex items-center justify-between sm:my-2">
         <button
@@ -61,7 +61,7 @@ export default function BookingCalendar({ date, earliest, onSelect }: BookingCal
               aria-label={dateLabel(day)}
               aria-pressed={+day === +date}
               onClick={() => onSelect(day)}
-              className="grid h-8 w-full max-w-9 cursor-pointer place-items-center rounded-lg text-sm enabled:hover:bg-white/10 disabled:cursor-default disabled:text-slate-500 aria-pressed:bg-[#6ffbd3] aria-pressed:font-bold aria-pressed:text-[#101e29] aria-pressed:enabled:hover:bg-[#96ffe0] sm:h-9"
+              className="grid h-8 w-full max-w-9 cursor-pointer place-items-center :bg-white/10 disabled:cursor-default disabled:text-slate-500 aria-pressed:bg-[#b9ef66] aria-pressed:font-bold aria-pressed:text-[#101e29] aria-pressed:enabled:hover:bg-[#c8f57f] sm:h-9"
             >
               {index + 1}
             </button>

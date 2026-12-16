@@ -25,7 +25,7 @@ const states = {
 };
 const weekdays = ["Die", "Hën", "Mar", "Mër", "Enj", "Pre", "Sht"];
 const months = ["Jan", "Shk", "Mar", "Pri", "Maj", "Qer", "Kor", "Gus", "Sht", "Tet", "Nën", "Dhj"];
-const control = "rounded-xl border border-white/10 bg-[#152636] text-sm text-slate-100 outline-none hover:border-white/30 focus-visible:ring-2 focus-visible:ring-[#b9ef66]";
+const control = " border border-white/10 bg-[#152636] text-sm text-slate-100 outline-none hover:border-white/30 focus-visible:ring-2 focus-visible:ring-[#b9ef66]";
 const iconControl = control + " grid size-10 shrink-0 cursor-pointer place-items-center";
 
 function shortDate(date: string) {
@@ -35,8 +35,8 @@ function shortDate(date: string) {
 function Status({ status }: { status: string }) {
   const entry = states[status as keyof typeof states];
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${entry?.style ?? "bg-slate-700"}`}>
-      <span className="size-1.5 rounded-full bg-current" /> {entry?.label ?? status}
+    <span className={`inline-flex items-center gap-2  px-3 py-1.5 text-xs font-semibold ${entry?.style ?? "bg-slate-700"}`}>
+      <span className="size-1.5  bg-current" /> {entry?.label ?? status}
     </span>
   );
 }
@@ -90,7 +90,7 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
       </div>
 
       {warning ? (
-        <div role="alert" className="mt-6 flex gap-3 rounded-2xl border border-amber-300/20 bg-amber-200/5 p-5 text-amber-100">
+        <div role="alert" className="mt-6 flex gap-3  border border-amber-300/20 bg-amber-200/5 p-5 text-amber-100">
           <CircleAlert className="shrink-0" size={20} /> {warning}
         </div>
       ) : (
@@ -102,20 +102,20 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
                 <span className="text-xs">{weekdays[new Date(date).getUTCDay()]}</span>
                 <span className={`text-xl font-bold ${date === today ? "text-[#b9ef66] group-aria-pressed:text-[#0b1621]" : ""}`}>{date.slice(-2)}</span>
                 <span className="text-[11px] sm:text-xs">{months[Number(date.slice(5, 7)) - 1]}</span>
-                <span className="mt-1 rounded-md bg-black/15 px-2 py-0.5 text-xs">{filtered.filter((r) => r.day === date).length}</span>
+                <span className="mt-1 md bg-black/15 px-2 py-0.5 text-xs">{filtered.filter((r) => r.day === date).length}</span>
               </button>
             ))}
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             {summary.map(({ label, count, icon: Icon, color }) => (
-              <div key={label} className="flex items-center justify-between gap-1 rounded-2xl border border-white/10 bg-[#101f2c] p-3 sm:p-5">
+              <div key={label} className="flex items-center justify-between gap-1 2xl border border-white/10 bg-[#101f2c] p-3 sm:p-5">
                 <div><p className="text-xs text-slate-300 sm:text-sm">{label}</p><strong className="text-2xl tabular-nums">{count}</strong></div>
                 <Icon size={22} className={color} />
               </div>
             ))}
           </div>
 
-          <section className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#101f2c]">
+          <section className="mt-6 overflow-hidden 2xl border border-white/10 bg-[#101f2c]">
             <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
               <h2 className="mr-auto text-lg font-semibold">{day ? shortDate(day) : `${shortDate(from)} – ${shortDate(days[6])}`}</h2>
               {day && <button className="cursor-pointer text-sm text-[#b9ef66]" onClick={() => setDay("")}>Tërë java</button>}
@@ -127,7 +127,7 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
                 </label>
                 <select aria-label="Salla" className={control + " h-10 px-2"} value={venue} onChange={(e) => setVenue(e.target.value)}>
                   <option value="">Të gjitha sallat</option>
-                  {venues.map(v => <option key={v.id} value={v.id} disabled={!v.connected}>{v.name}{!v.connected && " · Demo"}</option>)}
+                  {venues.map(v => <option key={v.id} value={v.id} disabled={!v.connected}>{v.name}{!v.connected}</option>)}
                 </select>
                 <select aria-label="Statusi" className={control + " h-10 px-2"} value={status} onChange={(e) => setStatus(e.target.value)}>
                   <option value="">Të gjitha statuset</option>
@@ -161,8 +161,8 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
       <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400">
         {venues.map((v) => (
           <span key={v.id} className="flex items-center gap-2">
-            <span className={`size-2 rounded-full ${v.connected ? "bg-[#b9ef66]" : "bg-slate-500"}`} />
-            {v.name} · {v.connected ? "Cal.com" : "Demo"}
+            <span className={`size-2  ${v.connected ? "bg-[#b9ef66]" : "bg-slate-500"}`} />
+            {v.name} · {v.connected ? "Cal.com" : ""}
           </span>
         ))}
       </div>

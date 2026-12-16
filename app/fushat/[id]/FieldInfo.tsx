@@ -50,7 +50,7 @@ export default function FieldInfo({ field }: { field: Field }) {
       <>
         <h2 className="mb-1 text-[22px] font-bold">Rregullat e rezervimit</h2>
         <p>Çdo termin zgjat 60 minuta. Ora 00:00 dhe 01:00 i përkasin datës pasardhëse.
-          {" "}{field.calLink ? "Konfirmimi dhe kushtet e anulimit jepen në Cal.com." : "Kjo sallë është në modalitet prove. Rezervimi demo ruhet vetëm në këtë shfletues."}</p>
+          {" "}{field.calLink ? "Konfirmimi dhe kushtet e anulimit jepen në Cal.com." : "Kjo sallë është në modalitet prove. Rezervimi  ruhet vetëm në këtë shfletues."}</p>
       </>
     ),
     vleresimet: (
@@ -62,15 +62,15 @@ export default function FieldInfo({ field }: { field: Field }) {
   };
 
   return (
-    <section id="vleresimet" className="min-w-0 scroll-mt-6 rounded-2xl border border-[#333053] bg-linear-to-r from-[#0f0d25] via-[#080717] to-[#0d0a22]">
-      <div className="grid grid-cols-4 gap-1 rounded-xl border border-[#403960] bg-linear-to-r from-[#28244e] to-[#17152f] p-1">
+    <section id="vleresimet" className="min-w-0 scroll-mt-6 2xl border border-[#333053] bg-linear-to-r from-[#0f0d25] via-[#080717] to-[#0d0a22]">
+      <div className="grid grid-cols-4 gap-1 from-[#28244e] to-[#17152f] p-1">
         {tabs.map(({ id, title, icon: Icon }) => (
           <button key={id} aria-pressed={selected === id} aria-controls="field-information"
             onClick={() => {
               setSelected(id);
               if (location.hash) history.replaceState(null, "", location.pathname + location.search);
             }}
-            className="flex min-h-10 flex-col items-center justify-center gap-1 rounded-lg py-1.5 text-[10px] min-[370px]:text-[11px] font-medium hover:bg-white/5 aria-pressed:bg-(--mint) aria-pressed:font-bold aria-pressed:text-[#080d19] sm:flex-row sm:gap-2 sm:text-sm">
+            className="flex min-h-10 flex-col items-center justify-center gap-1 lg py-1.5 text-[10px] min-[370px]:text-[11px] font-medium hover:bg-white/5 aria-pressed:bg-(--mint) aria-pressed:font-bold aria-pressed:text-[#080d19] sm:flex-row sm:gap-2 sm:text-sm">
             <Icon size={21} /> {title}
           </button>
         ))}
@@ -82,7 +82,7 @@ export default function FieldInfo({ field }: { field: Field }) {
         {facts.map(({ title, text, icon: Icon }) => (
           <div key={title} className="relative text-center text-xs after:absolute after:top-3 after:right-0 after:h-9 after:w-px after:bg-white/15 last:after:hidden">
             <dt className="font-semibold">
-              <span className="mx-auto mb-1 grid h-9 w-14 place-items-center rounded-xl border border-[#44405f] bg-white/5 text-(--mint)">
+              <span className="mx-auto mb-1 grid h-9 w-14 place-items-center -(--mint)">
                 <Icon size={23} />
               </span>
               {title}

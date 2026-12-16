@@ -1,6 +1,6 @@
 # Cal.com bookings for PitchBook
 
-Each field can use its own public Cal.com booking page. PitchBook shows six one-hour starts every night. Choose the evening on the calendar. Midnight and 01:00 are labeled with the following date. With a link set, PitchBook passes the requested date, time and Europe/Skopje time zone to Cal.com. Cal.com checks availability and handles attendee details and confirmation. PitchBook cannot change the hosted schedule or guarantee availability. An external link remains available if the embed fails. A field with no link keeps its local demo calendar. Existing demo bookings do not transfer to Cal.com.
+Each field can use its own public Cal.com booking page. PitchBook shows six one-hour starts every night. Choose the evening on the calendar. Midnight and 01:00 are labeled with the following date. With a link set, PitchBook passes the requested date, time and Europe/Skopje time zone to Cal.com. Cal.com checks availability and handles attendee details and confirmation. PitchBook cannot change the hosted schedule or guarantee availability. An external link remains available if the embed fails. A field with no link keeps its local  calendar. Existing  bookings do not transfer to Cal.com.
 
 ## Set up one field first
 
@@ -12,7 +12,7 @@ Each field can use its own public Cal.com booking page. PitchBook shows six one-
 
 ## Connect the fields
 
-Gjimanzi uses its public Cal.com URL by default. Set CALCOM_FIELD_1 to override it, or set it to an empty string for demo mode. In VS Code, open the PitchBook folder containing package.json. Add the following lines to .env.local, preserving any settings already there. Paste the public links after the equals signs and leave unused entries blank.
+Gjimanzi uses its public Cal.com URL by default. Set CALCOM_FIELD_1 to override it, or set it to an empty string for  mode. In VS Code, open the PitchBook folder containing package.json. Add the following lines to .env.local, preserving any settings already there. Paste the public links after the equals signs and leave unused entries blank.
 
 ```dotenv
 CALCOM_FIELD_1=https://cal.com/arbr-demiri-ezpfbq/football-field-1
@@ -21,7 +21,7 @@ CALCOM_FIELD_3=
 CALCOM_FIELD_4=
 ```
 
-| Setting | Field in PitchBook | Suggested event slug | Current demo price per hour |
+| Setting | Field in PitchBook | Suggested event slug | Current  price per hour |
 | --- | --- | --- | --- |
 | CALCOM_FIELD_1 | Gjimanzi | football-field-1 | 200 MKD |
 | CALCOM_FIELD_2 | Debresh Outdoor | debresh-outdoor | 300 MKD |
