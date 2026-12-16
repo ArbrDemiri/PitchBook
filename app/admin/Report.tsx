@@ -1,26 +1,19 @@
 import { ChartNoAxesCombined } from "lucide-react";
+import { isAdmin } from "./session";
 import { database } from "@/lib/supabase/server";
-
-type Report = {
-  income: number;
-  paid: number;
-  confirmed: number;
-  cancelled: number;
-  noShows: number;
-  hours: {hour: string; total: number}[];
-  players: {name: string; email: string; total: number}[];
-};
+import { readMonthlyReport } from "./monthly";
 
 export default async function MonthlyReport({ month, from }: { month: string; from: string }) {
+  const session = await isAdmin();
+  if (!session) return null;
   const db = database();
   if (!db) return null;
-  const { data, error } = await db.rpc("pitchbook_report", { p_month: month + "-01" });
-  const report: Report | null = error ? null : data;
+  const report = await readMonthlyReport(db, session.scope, month);
   return (
     <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
       <div className="rounded-2xl border border-white/10 bg-[#101f2c] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 font-bold"><ChartNoAxesCombined size={20} className="text-[#b9ef66]"/> Raporti mujor</h2>
+          <h2 className="flex items-center gap-2 font-bold"><ChartNoAxesCombined size={20} className="text-[#b9ef66]"/> Raporti mujor · {session.venue.name}</h2>
           <form action="/admin" className="flex flex-wrap gap-2 text-sm">
             <input type="hidden" name="date" value={from} />
             <input type="month" name="month" aria-label="Muaji i raportit" required defaultValue={month}

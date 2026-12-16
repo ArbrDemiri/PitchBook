@@ -1,47 +1,29 @@
-# Paneli i rezervimeve të PitchBook
+# Administrimi i sallave të PitchBook
 
-Klienti e përfundon rezervimin në Cal.com përmes faqes `/fushat`. Ti e sheh te `/admin`. PitchBook i lexon rezervimet drejtpërdrejt nga Cal.com kur hap ose rifreskon panelin. Anulimet dhe ndryshimet bëhen në Cal.com. Për këtë panel nuk duhet Supabase.
+Secila sallë ka një hyrje te `/admin`. Fjalëkalimi përcakton sallën në server. Hyrja tregon vetëm rezervimet, shënimet, pagesat, klientët dhe raportet e asaj salle. Nuk ka rol me qasje në të gjitha sallat.
 
-## 1. Vendos skedarët në projekt
+## Hyrja
 
-Hap projektin e përditësuar në VS Code. Dosja kryesore përmban skedarët `package.json` dhe `package-lock.json`. Nëse po kalon nga versioni i mëparshëm, ruaj së pari ndryshimet lokale dhe përditëso të gjithë projektin, përfshirë paketat dhe fotot e reja.
+Për çdo sallë krijo një fjalëkalim të rastësishëm e unik me të paktën 16 karaktere. Ruaji në `.env.local` për zhvillim dhe te variablat private të hostimit për publikim. Te Vercel bëj një deploy të ri pas ndryshimit të tyre.
 
-## 2. Aktivizo hyrjen dhe leximin e rezervimeve
+| Salla | Fjalëkalimi | Linku i Cal.com | ID-ja e eventit |
+| --- | --- | --- | --- |
+| Gjimnazi | `ADMIN_PASSWORD_1` | `CALCOM_FIELD_1` | `CALCOM_EVENT_ID_1` |
+| Debresh Outdoor | `ADMIN_PASSWORD_2` | `CALCOM_FIELD_2` | `CALCOM_EVENT_ID_2` |
+| Debresh Indoor | `ADMIN_PASSWORD_3` | `CALCOM_FIELD_3` | `CALCOM_EVENT_ID_3` |
+| Petre | `ADMIN_PASSWORD_4` | `CALCOM_FIELD_4` | `CALCOM_EVENT_ID_4` |
 
-1. Hyr në [Cal.com → Settings → Developer → API Keys](https://app.cal.com/settings/developer/api-keys) me llogarinë që ka qasje te rezervimet e sallave. Krijo një çelës për këtë faqe. Nëse mund të zgjedhësh lejet, mjafton leximi i rezervimeve.
-2. Gjenero një fjalëkalim të ri për administratorin me menaxherin tënd të fjalëkalimeve. Përdor të paktën 16 karaktere të rastësishme. Mbaje të ndarë nga çelësi i API-së dhe fjalëkalimi i llogarisë Cal.com.
-3. Në VS Code, hap ose krijo `.env.local` pranë `package.json`. Ruaj vlerat ekzistuese. Shto rreshtat që mungojnë dhe plotëso dy të parët lokalisht.
+Fjalëkalimet bosh, të shkurtra ose të përsëritura çaktivizojnë hyrjet përkatëse. Hiq variablën e vjetër `ADMIN_PASSWORD` nga çdo mjedis. Ajo dhe seancat e vjetra nuk pranohen më. Seanca zgjat deri në tetë orë. Ndryshimi i fjalëkalimit zhvlerëson seancat e asaj salle. Në kompjuter të përbashkët shtyp **Dil** pas përdorimit.
 
-```dotenv
-ADMIN_PASSWORD=
-CALCOM_API_KEY=
-CALCOM_FIELD_1=https://cal.com/arbr-demiri-ezpfbq/football-field-1
-CALCOM_FIELD_2=
-CALCOM_FIELD_3=
-CALCOM_FIELD_4=
-```
+## Rezervimet dhe raportet
 
-Mos dërgo sekretet në chat dhe mos i ngarko në GitHub. Mbaji vetëm në server, pa prefiksin `NEXT_PUBLIC_`. Për publikim, vendos vlerat në konfigurimin privat të hostimit dhe rindërto projektin. Përdor HTTPS dhe kufizo tentativat e hyrjes te hostimi.
+- Për lexim dhe import nga [Cal.com](CALCOM.md) nevojitet `CALCOM_API_KEY` në server. Përdor ID të ndryshme dhe linke të ndryshme për secilën sallë. Për evente ekipi duhet ID-ja. Anulimet dhe riplanifikimet kryhen në Cal.com.
+- Për pagesat, shënimet dhe raportet konfiguro [Supabase](SUPABASE.md). Zgjidh javën dhe shtyp **Importo javën nga Cal.com** për të përfshirë rezervimet e mëparshme. Me webhook aktiv, ngjarjet e reja ruhen automatikisht.
+- Hape një rezervim, zgjidh statusin e pagesës, shkruaj shënimin privat dhe shtyp **Ruaj**. Vetëm rezervimet e konfirmuara e të shënuara **Paguar** përfshihen në arkëtime.
+- Zgjidh muajin dhe shtyp **Shfaq**. Rezervimet nga mesnata deri para orës 02:00 llogariten te mbrëmja e kaluar sipas orës së Shkupit.
 
-## 3. Lidh sallat
+## Dorëzimi pas shitjes
 
-| Variabla | Salla |
-| --- | --- |
-| CALCOM_FIELD_1 | Gjimanzi |
-| CALCOM_FIELD_2 | Debresh Outdoor |
-| CALCOM_FIELD_3 | Debresh Indoor |
-| CALCOM_FIELD_4 | Petre |
+Kufizimet e panelit vlejnë për përdoruesit e aplikacionit. Kush ka kontroll administrativ mbi serverin, projektin Supabase ose llogarinë e përbashkët Cal.com mund të ketë qasje më të gjerë.
 
-Krijo një [event në Cal.com](https://app.cal.com/event-types) për çdo sallë që mungon. Vendos linkun publik të secilit event te variabla përkatëse. Sallat pa link mbeten në nstrim. Rezervimet e nstrimit ruhen në shfletues dhe nuk shfaqen në panel.
-
-Te [Availability](https://app.cal.com/availability) zgjidh Europe/Skopje dhe aktivizo të shtatë ditët. Vendos intervalet 00:00–02:00 dhe 20:00–mesnatë, me kohëzgjatje dhe interval fillimi 60 minuta. Aplikoje orarin te secili event. Kontrollo kufirin e datave të ardhshme, njoftimin minimal dhe konfliktet e kalendarit. Për rezervime të njëkohshme në salla të ndryshme, përdor burime ose kalendarë të pavarur. Shiko edhe [CALCOM.md](CALCOM.md).
-
-Paneli përputh emrin e përdoruesit dhe emrin e eventit nga linku publik. Për link të formës `cal.com/team/...`, vendos edhe ID-në numerike të eventit në `CALCOM_EVENT_ID_1`, `CALCOM_EVENT_ID_2`, `CALCOM_EVENT_ID_3` ose `CALCOM_EVENT_ID_4` sipas sallës. ID-ja gjendet në adresën e faqes kur redakton eventin në Cal.com. Nëse vendos ID, ajo ka përparësi për përputhjen. Çdo sallë duhet të ketë event të veçantë. Çelësi duhet të ketë qasje te të gjitha eventet që dëshiron të shohësh.
-
-## 4. Hap panelin
-
-1. Në PowerShell, nga dosja e projektit, ekzekuto `npm install` nëse mungojnë paketat. Rinis serverin me `npm run dev` pas ndryshimit të `.env.local`.
-2. Hape adresën e faqes me `/admin` në fund dhe hyr me fjalëkalimin e administratorit. Hyrja mbetet e çaktivizuar derisa të vendosësh një fjalëkalim të vlefshëm.
-3. Zgjidh datën e fillimit për të parë shtatë mbrëmje. Kliko një ditë për ta veçuar. Për shembull, termini i së shtunës në 01:00 shfaqet me mbrëmjen e së premtes dhe me datën reale të së shtunës.
-4. Kërko sipas emrit ose kontaktit, filtro sipas sallës dhe statusit dhe shtyp **Rifresko** për të marrë të dhënat e fundit. Krahasoji me një rezervim të njohur për të njëjtin event në Cal.com.
-5. Shtyp **Dil** kur të mbarosh. Seanca skadon pas tetë orësh. Ndryshimi i fjalëkalimit në server i zhvlerëson seancat ekzistuese.
+Transfero projektet e GitHub, Vercel, Supabase dhe Cal.com. Blerësi duhet të heqë qasjet e shitësit, të çaktivizojë publikimet e vjetra, të zëvendësojë fjalëkalimet dhe çelësat privatë, të përditësojë sekretin e webhook-ut në të dyja anët dhe të revokojë çelësat e mëparshëm. Kontrollo që çdo sallë sheh vetëm të dhënat e veta. Mos vendos sekrete në Git ose në variabla me prefiksin `NEXT_PUBLIC_`.

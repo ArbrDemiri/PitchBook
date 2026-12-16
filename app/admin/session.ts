@@ -1,89 +1,60 @@
 import "server-only";
-
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { fields } from "@/lib/data/fields";
+import { venues } from "@/lib/supabase/server";
 
-const cookieName = "pitchbook_admin";
+const cookieName = "pitchbook_venue_v2";
 const lifetime = 8 * 60 * 60;
 
-export type AdminSession = { scope: "all" } | { scope: number };
-
-function digest(value: string) {
-  return createHash("sha256").update(value).digest();
+function accounts() {
+  return venues().map(venue => ({
+    venue,
+    secret: process.env[`ADMIN_PASSWORD_${venue.id}`]?.trim() ?? "",
+  })).filter((a, _, all) =>
+    a.secret.length >= 16 && all.filter(b => b.secret === a.secret).length === 1
+  );
 }
 
-function signature(scope: string, expires: string, secret: string) {
+function equal(a: string, b: string) {
+  const hash = (s: string) => createHash("sha256").update(s).digest();
+  return timingSafeEqual(hash(a), hash(b));
+}
+
+function sign(value: string, secret: string) {
   return createHmac("sha256", secret)
-    .update(`pitchbook-admin:${scope}:${expires}`)
-    .digest("base64url");
-}
-
-function configuredEntries() {
-  const entries: { scope: string; secret: string }[] = [];
-  const superSecret = process.env.ADMIN_PASSWORD?.trim();
-  if (superSecret && superSecret.length >= 16) {
-    entries.push({ scope: "all", secret: superSecret });
-  }
-  for (const field of fields) {
-    const venueSecret = process.env[`ADMIN_PASSWORD_${field.id}`]?.trim();
-    if (venueSecret && venueSecret.length >= 16) {
-      entries.push({ scope: String(field.id), secret: venueSecret });
-    }
-  }
-  return entries;
+    .update("venue-v2:" + value).digest("base64url");
 }
 
 export function adminConfigured() {
-  return configuredEntries().length > 0;
+  return accounts().length > 0;
 }
 
-export async function isAdmin(): Promise<AdminSession | null> {
-  const token = (await cookies()).get(cookieName)?.value;
-  if (!adminConfigured() || !token) return null;
-
-  const [scope, expires, mac, ...extra] = token.split(".");
-  if (!scope || !mac || extra.length || !/^\d+$/.test(expires) || Number(expires) <= Date.now()) {
-    return null;
-  }
-
-  const entry = configuredEntries().find((item) => item.scope === scope);
-  if (!entry) return null;
-
-  const valid = timingSafeEqual(digest(mac), digest(signature(scope, expires, entry.secret)));
-  if (!valid) return null;
-
-  return scope === "all" ? { scope: "all" } : { scope: Number(scope) };
+export async function isAdmin() {
+  const value = (await cookies()).get(cookieName)?.value;
+  if (!value) return null;
+  const [id, expires, mac, ...extra] = value.split(".");
+  const account = accounts().find(a => String(a.venue.id) === id);
+  if (!account || !mac || extra.length || !/^\d+$/.test(expires)) return null;
+  const remaining = Number(expires) - Date.now();
+  if (remaining <= 0 || remaining > lifetime * 1000) return null;
+  if (!equal(mac, sign(id + "." + expires, account.secret))) return null;
+  return { scope: account.venue.id, venue: account.venue };
 }
 
 export async function login(form: FormData) {
   const password = form.get("password");
-  const entries = configuredEntries();
-  if (!entries.length || typeof password !== "string") {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+  const account = accounts().find(a =>
+    typeof password === "string" && equal(password, a.secret)
+  );
+  if (!account) {
+    await new Promise(resolve => setTimeout(resolve, 1000));
     return false;
   }
-
-  const matched = entries.find((entry) =>
-    timingSafeEqual(digest(password), digest(entry.secret)),
-  );
-  if (!matched) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    return false;
-  }
-
-  const expires = String(Date.now() + lifetime * 1000);
-  (await cookies()).set(
-    cookieName,
-    `${matched.scope}.${expires}.${signature(matched.scope, expires, matched.secret)}`,
-    {
-      path: "/admin",
-      httpOnly: true,
-      sameSite: "strict",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: lifetime,
-    },
-  );
+  const value = account.venue.id + "." + (Date.now() + lifetime * 1000);
+  (await cookies()).set(cookieName, value + "." + sign(value, account.secret), {
+    path: "/admin", httpOnly: true, sameSite: "strict",
+    secure: process.env.NODE_ENV === "production", maxAge: lifetime,
+  });
   return true;
 }
 

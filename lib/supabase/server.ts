@@ -14,8 +14,18 @@ export function database() {
 }
 
 export function venues() {
-  return fields.map(({ id, name, calLink, price }) => ({
+  const list = fields.map(({ id, name, calLink, price }) => ({
     id, name, calLink, price,
     eventTypeId: Number(process.env[`CALCOM_EVENT_ID_${id}`]) || undefined,
   }));
+
+  // Reject ambiguous mappings before a request narrows the list to one venue.
+  return list.map(v => {
+    const duplicate = list.some(other => other.id !== v.id && (
+      (v.eventTypeId && v.eventTypeId === other.eventTypeId) ||
+      (v.calLink && v.calLink.toLowerCase() === other.calLink?.toLowerCase())
+    ));
+    const missingTeamId = v.calLink?.startsWith("team/") && !v.eventTypeId;
+    return duplicate || missingTeamId ? { ...v, calLink: undefined } : v;
+  });
 }

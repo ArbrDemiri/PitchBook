@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   availableHours, calSelection, firstBookableDay, openingHours, reserveSlot, slotDate,
-  slotLabel,
+  slotLabel, venueLabel,
 } from "../app/components/booking/schedule.ts";
 
 test("every weekday has six consecutive slots ending at 02:00", (t) => {
@@ -59,4 +59,10 @@ test(" reservations use the actual date and are isolated by venue", (t) => {
   assert.equal(reserveSlot(3, evening, 0), true);
   assert.equal(reserveSlot(2, evening, 2), false);
   assert.ok(availableHours(evening).includes(0));
+});
+
+test("community timestamps display the actual local day in Albanian, including midnight", () => {
+  assert.equal(venueLabel(new Date("2026-12-31T23:00:00Z")), "1 janar 2027 · 00:00");
+  assert.equal(venueLabel(new Date("2027-06-30T19:00:00Z")), "30 qershor 2027 · 21:00");
+  assert.equal(venueLabel(new Date("2027-06-30T19:00:00Z"), false), "30 qershor 2027");
 });

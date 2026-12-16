@@ -21,6 +21,7 @@ before(async () => {
       ('${uid(2)}','guest@example.com',now()), ('${uid(3)}','third@example.com',now()),
       ('${uid(4)}','unverified@example.com',null);`);
   await db.exec(await readFile(new URL("../supabase/migrations/202612160001_pitchbook.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/202612160002_field_reports.sql", import.meta.url), "utf8"));
 });
 after(() => db.close());
 
@@ -56,6 +57,7 @@ test("public roles cannot read staff data, invoke admin functions or forge playe
     await assert.rejects(db.query("update pitchbook_bookings set payment='paid'"), /permission denied/);
     await assert.rejects(sync([slot]), /permission denied/);
     await assert.rejects(scalar("pitchbook_report('2025-01-01')"), /permission denied/);
+    await assert.rejects(scalar("pitchbook_field_report('2025-01-01',1)"), /permission denied/);
   }
   await as("anon");
   await assert.rejects(scalar("pitchbook_favorite(1,true)"), /permission denied/);
@@ -152,12 +154,21 @@ test("monthly report uses Skopje evenings, frozen prices, no-shows, deduplicated
   await sync(rows);
   await sync([{...past, uid:"dec",price_mkd:700,event_at:"2025-02-01T10:00:00Z"}]);
   assert.equal(await scalar("(select notes from pitchbook_bookings where uid='dec')"), "private");
-  assert.deepEqual(await scalar("pitchbook_report('2024-12-01')"), {
+  await sync([1, 2].map(i => ({
+    ...past, uid: "elsewhere" + i, field_id: 2, price_mkd: 750, guest: "Private", email: "private@example.com",
+  })));
+  await db.exec("update pitchbook_bookings set payment='paid' where field_id=2");
+  await assert.rejects(scalar("pitchbook_report('2024-12-01')"), /permission denied/);
+  assert.deepEqual(await scalar("pitchbook_field_report('2024-12-01',1)"), {
     income:400, paid:2, confirmed:3, cancelled:1, noShows:1,
     hours:[{hour:"20:00",total:2},{hour:"01:00",total:1}],
     players:[{name:"Arbr",email:"arbr@example.com",total:3}],
   });
-  assert.equal((await scalar("pitchbook_report('2025-01-01')")).income, 200);
+  assert.equal((await scalar("pitchbook_field_report('2025-01-01',1)")).income, 200);
+  const other = await scalar("pitchbook_field_report('2024-12-01',2)");
+  assert.equal(other.income, 1500);
+  assert.deepEqual(other.players, [{ name: "Private", email: "private@example.com", total: 2 }]);
+  assert.equal((await scalar("pitchbook_field_report('2024-12-01',3)")).income, 0);
 });
 
 test("rescheduling before a late creation never reopens the old slot", async () => {

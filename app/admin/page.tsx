@@ -3,10 +3,12 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
 import { Goal, LockKeyhole, LogOut } from "lucide-react";
-import { fields } from "@/lib/data/fields";
+import { database } from "@/lib/supabase/server";
+import { ImportWeek } from "./PaymentForm";
+import MonthlyReport from "./Report";
 import { adminConfigured, isAdmin, login, logout } from "./session";
-import { readBookings, type Reservation } from "./bookings";
-import { eveningOf, validDay } from "./dates";
+import { displayBooking, readBookings, type Reservation } from "./bookings";
+import { addDays, eveningOf, validDay } from "./dates";
 import Reservations from "./Reservations";
 
 export const metadata = {
@@ -14,7 +16,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-type Query = Promise<{ date?: string; error?: string }>;
+type Query = Promise<{ date?: string; month?: string; error?: string }>;
 
 async function signIn(form: FormData) {
   "use server";
@@ -57,7 +59,7 @@ function Login({ failed }: { failed: boolean }) {
           </form>
         ) : (
           <p className="mt-4 text-sm leading-6 text-slate-300">
-            Hyrja është e çaktivizuar. Administratori duhet të konfigurojë fjalëkalimin në server.
+            Hyrja është e çaktivizuar. Konfiguro fjalëkalimet e veçanta të sallave në server.
           </p>
         )}
       </div>
@@ -74,33 +76,54 @@ async function Admin({ query }: { query: Query }) {
   const today = eveningOf(new Date());
   const from = validDay(params.date) ? params.date : today;
   const apiKey = process.env.CALCOM_API_KEY?.trim();
+  const month = typeof params.month === "string" && validDay(params.month + "-01")
+    ? params.month : from.slice(0, 7);
+  const { venue } = session;
+  const db = database();
+  const items = new Map<string, Reservation>();
+  const messages: string[] = [];
+  let stored = false;
+  let live = false;
 
-  const scopedFields =
-    session.scope === "all"
-      ? fields
-      : fields.filter((field) => field.id === session.scope);
-
-  const venues = scopedFields.map(({ id, name, calLink }) => ({
-    id, name, calLink,
-    eventTypeId: Number(process.env[`CALCOM_EVENT_ID_${id}`]) || undefined,
-  }));
-  const connected = venues.filter((venue) => venue.calLink);
-
-  let rows: Reservation[] = [];
-  let warning = "";
-  if (!apiKey) {
-    warning = "Vendos CALCOM_API_KEY në server për të lexuar rezervimet nga Cal.com.";
-  } else if (!connected.length) {
-    warning = "Lidh të paktën një sallë me Cal.com për të parë rezervimet.";
-  } else if (connected.some((v) => v.calLink?.startsWith("team/") && !v.eventTypeId)) {
-    warning = "Për çdo sallë me lidhje ekipi duhet ID-ja e eventit në Cal.com.";
-  } else {
+  if (apiKey && venue.calLink) {
     try {
-      rows = await readBookings(apiKey, connected, from);
+      const bookings = await readBookings(apiKey, [venue], from);
+      for (const row of bookings) items.set(row.uid, row);
+      live = true;
     } catch {
-      warning = "Rezervimet nuk u ngarkuan. Kontrollo çelësin dhe lidhjen me Cal.com, pastaj provo përsëri.";
+      messages.push("Nuk u ngarkuan rezervimet nga Cal.com.");
     }
+  } else if (!venue.calLink) {
+    messages.push("Kontrollo linkun dhe ID-në e eventit të kësaj salle në Cal.com.");
+  } else if (!db) {
+    messages.push("Vendos CALCOM_API_KEY për të lexuar rezervimet nga Cal.com.");
   }
+
+  if (db) {
+    const { data, error } = await db.from("pitchbook_bookings")
+      .select("uid,field_id,starts_at,ends_at,status,guest,email,phone,payment,notes")
+      .eq("field_id", session.scope)
+      .gte("evening", from)
+      .lt("evening", addDays(from, 7));
+
+    if (error) {
+      messages.push("Kontrollo lidhjen me Supabase dhe tabelën pitchbook_bookings.");
+    } else {
+      stored = true;
+      for (const b of data) {
+        const row = items.get(b.uid) ?? displayBooking(b);
+        items.set(b.uid, { ...row, payment: b.payment, notes: b.notes });
+      }
+    }
+  } else {
+    messages.push("Mungon konfigurimi i Supabase.");
+  }
+
+  const rows = [...items.values()].sort((a, b) => a.start.localeCompare(b.start));
+  if (stored && rows.some(row => !row.payment)) {
+    messages.push("Importo javën për të regjistruar pagesat që mungojnë.");
+  }
+  const warning = live || stored ? "" : messages.join(" ");
 
   return (
     <>
@@ -114,11 +137,22 @@ async function Admin({ query }: { query: Query }) {
           </form>
         </div>
       </header>
+      {stored && <MonthlyReport key={month} month={month} from={from} />}
+      {stored && apiKey && venue.calLink && (
+        <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-8">
+          <ImportWeek from={from} />
+        </div>
+      )}
+      {!warning && messages.length > 0 && (
+        <p role="status" className="mx-auto max-w-6xl px-5 pt-4 text-sm text-amber-200">
+          {messages.join(" ")}
+        </p>
+      )}
       <Reservations
-        key={from}
+        key={venue.id + ":" + from}
         from={from}
         today={today}
-        venues={venues.map(({ id, name, calLink }) => ({ id, name, connected: !!calLink }))}
+        venueName={venue.name}
         rows={rows}
         warning={warning}
       />

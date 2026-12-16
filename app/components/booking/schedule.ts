@@ -41,6 +41,7 @@ const venueClock = new Intl.DateTimeFormat("sv-SE", {
   month: "2-digit",
   day: "2-digit",
   hour: "2-digit",
+  minute: "2-digit",
   hourCycle: "h23",
 });
 
@@ -48,6 +49,13 @@ function venueParts(instant: Date) {
   return Object.fromEntries(
     venueClock.formatToParts(instant).map(({ type, value }) => [type, Number(value)]),
   );
+}
+
+export function venueLabel(instant: Date, withTime = true) {
+  const { day, month, year, hour, minute } = venueParts(instant);
+  const label = day + " " + months[month - 1].toLowerCase() + " " + year;
+  if (!withTime) return label;
+  return label + " · " + String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
 }
 
 // Cal.com expects an absolute slot time and a venue-local calendar date.

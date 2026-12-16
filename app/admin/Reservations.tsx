@@ -8,11 +8,12 @@ import {
 } from "lucide-react";
 import type { Reservation } from "./bookings";
 import { addDays } from "./dates";
+import PaymentForm from "./PaymentForm";
 
 type Props = {
   from: string;
   today: string;
-  venues: { id: number; name: string; connected: boolean }[];
+  venueName: string;
   rows: Reservation[];
   warning: string;
 };
@@ -41,17 +42,14 @@ function Status({ status }: { status: string }) {
   );
 }
 
-export default function Reservations({ from, today, venues, rows, warning }: Props) {
+export default function Reservations({ from, today, venueName, rows, warning }: Props) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const [day, setDay] = useState("");
-  const [venue, setVenue] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const days = Array.from({ length: 7 }, (_, i) => addDays(from, i));
-  const connected = venues.filter((v) => v.connected);
   const filtered = rows.filter((row) =>
-    (!venue || row.venueId === Number(venue)) &&
     (!status || row.status === status) &&
     `${row.guest} ${row.contact}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
@@ -69,7 +67,7 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
         <div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Rezervimet</h1>
           <p className="mt-2 text-sm text-slate-400">
-            Cal.com · {connected.length} nga {venues.length} salla të lidhura
+            {venueName}
           </p>
         </div>
         <button onClick={() => startRefresh(() => router.refresh())} aria-label="Rifresko" disabled={refreshing}
@@ -119,16 +117,12 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
             <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
               <h2 className="mr-auto text-lg font-semibold">{day ? shortDate(day) : `${shortDate(from)} – ${shortDate(days[6])}`}</h2>
               {day && <button className="cursor-pointer text-sm text-[#b9ef66]" onClick={() => setDay("")}>Tërë java</button>}
-              <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto">
-                <label className="relative col-span-2">
+              <div className="grid w-full gap-2 md:flex md:w-auto">
+                <label className="relative">
                   <Search size={17} className="absolute top-3 left-3 text-slate-400" />
                   <input type="search" aria-label="Kërko klientin" placeholder="Kërko klientin" value={search}
                     onChange={(e) => setSearch(e.target.value)} className={control + " h-10 w-full pr-2 pl-10"} />
                 </label>
-                <select aria-label="Salla" className={control + " h-10 px-2"} value={venue} onChange={(e) => setVenue(e.target.value)}>
-                  <option value="">Të gjitha sallat</option>
-                  {venues.map(v => <option key={v.id} value={v.id} disabled={!v.connected}>{v.name}{!v.connected}</option>)}
-                </select>
                 <select aria-label="Statusi" className={control + " h-10 px-2"} value={status} onChange={(e) => setStatus(e.target.value)}>
                   <option value="">Të gjitha statuset</option>
                   {Object.entries(states).map(([key, entry]) => <option key={key} value={key}>{entry.label}</option>)}
@@ -145,12 +139,13 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
                     <p className="font-bold tabular-nums">{row.start.slice(11)} – {row.end.slice(11)}</p>
                     <p className="text-xs text-slate-400">{shortDate(row.start)}</p>
                   </div>
-                  <span className="font-semibold">{venues.find((v) => v.id === row.venueId)?.name}</span>
+                  <span className="font-semibold">{venueName}</span>
                   <div className="min-w-0 wrap-anywhere">
                     <p>{row.guest}</p>
                     <p className="text-xs text-slate-400">{row.contact}</p>
                   </div>
                   <div><Status status={row.status} /></div>
+                  {row.payment && <PaymentForm row={row} />}
                 </li>
               ))}
             </ul>
@@ -158,14 +153,6 @@ export default function Reservations({ from, today, venues, rows, warning }: Pro
           </section>
         </>
       )}
-      <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400">
-        {venues.map((v) => (
-          <span key={v.id} className="flex items-center gap-2">
-            <span className={`size-2  ${v.connected ? "bg-[#b9ef66]" : "bg-slate-500"}`} />
-            {v.name} · {v.connected ? "Cal.com" : ""}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

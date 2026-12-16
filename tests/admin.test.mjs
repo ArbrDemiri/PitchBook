@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
@@ -6,10 +7,11 @@ import { addDays, eveningOf, validDay } from "../app/admin/dates.ts";
 // Resolve the same extensionless TypeScript import as Next.js under node --test.
 const resolver = registerHooks({
   resolve(name, context, next) {
-    return next(name === "./dates" ? "./dates.ts" : name, context);
+    return next(["./dates", "./bookings"].includes(name) ? name + ".ts" : name, context);
   },
 });
 const { readBookings } = await import("../app/admin/bookings.ts");
+const { validSignature, webhookBooking } = await import("../app/admin/webhook.ts");
 resolver.deregister();
 
 const venue = { id: 1, name: "Gjimanzi", calLink: "owner/field-1" };
@@ -81,4 +83,34 @@ test("failed or malformed API responses never look like an empty week", async ()
       /Cal.com/,
     );
   }
+});
+
+test("Cal.com signature authenticates the exact raw body", () => {
+  const bytes = Buffer.from('{"a": 1}');
+  const mac = createHmac("sha256", "secret").update(bytes).digest("hex");
+  assert.ok(validSignature(bytes, mac, "secret"));
+  assert.ok(!validSignature(Buffer.from('{"a":1}'), mac, "secret"));
+  assert.ok(!validSignature(bytes, mac, "another"));
+  assert.ok(!validSignature(bytes, null, "secret"));
+  assert.ok(!validSignature(bytes, "bad", "secret"));
+});
+
+test("Cal.com events map only to the intended venue and preserve reschedule history", () => {
+  const venues = [{ ...venue, price: 200, eventTypeId: 101 }];
+  const payload = {
+    uid: "one", eventTypeId: 101, startTime: booking.start, endTime: booking.end,
+    attendees: booking.attendees, status: "ACCEPTED",
+  };
+  const envelope = {triggerEvent: "BOOKING_CREATED", createdAt: "2026-12-10T09:00:00Z", payload};
+  const row = webhookBooking(envelope, venues);
+  assert.equal(row.price_mkd, 200);
+  assert.equal(row.status, "accepted");
+  assert.equal(row.email, "test@example.com");
+  assert.equal(webhookBooking({...envelope, triggerEvent:"BOOKING_CANCELLED"}, venues).status, "cancelled");
+  assert.equal(webhookBooking({...envelope, triggerEvent:"BOOKING_RESCHEDULED", payload:{...payload,rescheduleUid:"before"}}, venues).old_uid,"before");
+  assert.equal(webhookBooking({...envelope, triggerEvent:"BOOKING_REQUESTED"}, venues).status,"pending");
+  assert.equal(webhookBooking({...envelope, triggerEvent:"MEETING_ENDED"}, venues), null);
+  assert.equal(webhookBooking({...envelope, payload:{...payload,eventTypeId:999}}, venues), null);
+  assert.equal(webhookBooking(envelope, [...venues,...venues]), null);
+  assert.throws(() => webhookBooking({...envelope, payload:{...payload,uid:""}}, venues), /Invalid booking/);
 });
