@@ -1,13 +1,5 @@
-import FieldCard from "../home/FieldCard";
-
-type Field = {
-  id: number;
-  name: string;
-  city: string;
-  type: string;
-  price: number;
-  image: string;
-};
+import type { Field } from "@/lib/data/fields";
+import FieldsGrid from "./FieldsGrid";
 
 type FieldsSectionProps = {
   fields: Field[];
@@ -30,16 +22,7 @@ export default function FieldsSection({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-          {(fields ?? []).map((field) => (
-            <FieldCard
-              key={field.id}
-              {...field}
-            />
-          ))}
-
-        </div>
+        <FieldsGrid fields={fields} />
 
       </div>
     </section>

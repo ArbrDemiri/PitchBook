@@ -1,16 +1,8 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import FieldCard from "./FieldCard";
-
-type Field = {
-  id: number;
-  name: string;
-  city: string;
-  type: string;
-  price: number;
-  image: string;
-};
+import type { Field } from "@/lib/data/fields";
+import FieldsGrid from "../Fields/FieldsGrid";
 
 type FeaturedFieldsSectionProps = {
   fields: Field[];
@@ -37,16 +29,7 @@ export default function FeaturedFieldsSection({
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-          {(fields ?? []).map((field) => (
-            <FieldCard
-              key={field.id}
-              {...field}
-            />
-          ))}
-
-        </div>
+        <FieldsGrid fields={fields} />
       </div>
     </section>
   );

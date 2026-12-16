@@ -1,4 +1,5 @@
 import { Clock, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
+import { openingHours } from "../booking/schedule";
 
 export type ContactInfo = {
   icon: LucideIcon;
@@ -27,7 +28,7 @@ const defaultItems: ContactInfo[] = [
     href: "tel:+38970000000",
   },
   { icon: MapPin, label: "Location", value: "North Macedonia" },
-  { icon: Clock, label: "Working Hours", value: "Every day, 19:00 - 00:00" },
+  { icon: Clock, label: "Working Hours", value: `Every day, ${openingHours}` },
 ];
 
 export default function ContactInfoCards({
