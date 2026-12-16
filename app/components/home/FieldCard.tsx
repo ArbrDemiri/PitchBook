@@ -21,9 +21,11 @@ export default function FieldCard(field: Field) {
           {type}
         </span>
 
-        <span className="absolute right-4 top-4 bg-yellow-400 px-3 py-1 text-xs font-bold text-[#202734]">
-          Demo
-        </span>
+        {!field.calLink && (
+          <span className="absolute right-4 top-4 bg-yellow-400 px-3 py-1 text-xs font-bold text-[#202734]">
+            Demo
+          </span>
+        )}
 
         <div className="absolute bottom-3 right-3 bg-[#202734]/90 px-3 py-2 text-right">
           <p className="font-bold text-[#B7D894]">
@@ -37,7 +39,7 @@ export default function FieldCard(field: Field) {
         <h3 className="text-xl font-black text-white">{name}</h3>
         <p className="mt-2 flex items-center gap-2 text-sm text-slate-300">
           <MapPin size={15} />
-          {city} · Demo Address
+          {city}{!field.calLink && " · Demo Address"}
         </p>
         <BookingButton field={field} />
       </div>

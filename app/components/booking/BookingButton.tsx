@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Field } from "@/lib/data/fields";
 import BookingDialog from "./BookingDialog";
+import CalBookingDialog from "./CalBookingDialog";
 
 export default function BookingButton({ field }: { field: Field }) {
   const [open, setOpen] = useState(false);
@@ -19,7 +20,11 @@ export default function BookingButton({ field }: { field: Field }) {
       >
         Rezervo <ArrowRight size={17} />
       </button>
-      {open && <BookingDialog field={field} onClose={() => setOpen(false)} />}
+      {open && (field.calLink ? (
+        <CalBookingDialog field={field} calLink={field.calLink} onClose={() => setOpen(false)} />
+      ) : (
+        <BookingDialog field={field} onClose={() => setOpen(false)} />
+      ))}
     </>
   );
 }
