@@ -1,8 +1,8 @@
 
-"use client";
+import { cacheLife } from "next/cache";
 
 import Link from "next/link";
-import {Goal,ArrowUpRight, Mail,MapPin,} from "lucide-react";
+import { Goal } from "lucide-react";
 
 import {
   FaInstagram,
@@ -32,7 +32,10 @@ const socialLinks = [
   },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  "use cache";
+  cacheLife("hours");
+
   return (
     <footer className="bg-gradient-to-r from-[#202734] via-[#293D40] to-[#295540]">
 

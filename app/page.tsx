@@ -23,12 +23,7 @@ export default function HomePage() {
       />
 
       <SearchSection
-        cities={[
-          "Shkup",
-          "Tetovë",
-          "Gostivar",
-          "Ohër",
-        ]}
+        cities={[...new Set(fields.map((field) => field.city))]}
         fieldTypes={[
           "Indoor",
           "Outdoor",
